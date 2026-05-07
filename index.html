@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TradeX Options | Demo Trading Platform</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Order Confirmation Modal -->
+    <div class="modal-overlay" id="orderModal">
+        <div class="modal-card">
+            <div class="modal-icon" id="modalIcon">✓</div>
+            <h3 class="modal-title" id="modalTitle">Order Placed Successfully</h3>
+            <div class="modal-details" id="modalDetails"></div>
+            <div class="modal-order-id">Order ID: <span id="modalOrderId">#TX2024</span></div>
+            <button class="modal-close-btn" onclick="closeModal()">Done</button>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container">
+        <!-- Top Navbar -->
+        <nav class="navbar">
+            <div class="nav-left">
+                <div class="logo">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                        <rect width="28" height="28" rx="6" fill="#00d4aa"/>
+                        <path d="M6 20L14 8L22 20H6Z" fill="#0d1117"/>
+                        <circle cx="14" cy="15" r="2.5" fill="#00d4aa"/>
+                    </svg>
+                    <span class="logo-text">Trade<span class="logo-accent">X</span></span>
+                </div>
+                <div class="market-status">
+                    <span class="status-dot pulse"></span>
+                    <span>Market Open</span>
+                </div>
+                <span class="nav-separator">|</span>
+                <span class="nav-time" id="navTime">--:--:--</span>
+            </div>
+            <div class="nav-center">
+                <span class="nav-ticker NIFTY">
+                    <span class="ticker-name">NIFTY</span>
+                    <span class="ticker-value" id="navNifty">22,540.25</span>
+                    <span class="ticker-change positive" id="navNiftyChg">+0.32%</span>
+                </span>
+                <span class="nav-ticker BANKNIFTY">
+                    <span class="ticker-name">BANKNIFTY</span>
+                    <span class="ticker-value" id="navBank">48,720.50</span>
+                    <span class="ticker-change positive" id="navBankChg">+0.18%</span>
+                </span>
+            </div>
+            <div class="nav-right">
+                <span class="nav-label">Demo Account</span>
+                <div class="nav-avatar">D</div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Panel: Watchlist -->
+            <aside class="panel watchlist-panel">
+                <div class="panel-header">
+                    <h3>Watchlist</h3>
+                    <span class="panel-badge" id="watchlistCount">4</span>
+                </div>
+                <div class="watchlist-table-wrapper">
+                    <table class="watchlist-table">
+                        <thead>
+                            <tr>
+                                <th>Symbol</th>
+                                <th>LTP</th>
+                                <th>Chg%</th>
+                            </tr>
+                        </thead>
+                        <tbody id="watchlistBody">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="watchlist-footer">
+                    <span class="update-indicator" id="updateIndicator">● Live</span>
+                </div>
+            </aside>
+
+            <!-- Center Panel: Chart + Option Chain -->
+            <main class="panel center-panel">
+                <!-- Chart Section -->
+                <div class="chart-section">
+                    <div class="panel-header">
+                        <h3 id="chartTitle">NIFTY 50</h3>
+                        <div class="chart-info">
+                            <span class="chart-price" id="chartPrice">22,540.25</span>
+                            <span class="chart-change positive" id="chartChange">+72.15 (0.32%)</span>
+                        </div>
+                    </div>
+                    <div class="chart-container" id="chartContainer">
+                        <canvas id="candleCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Option Chain Section -->
+                <div class="option-chain-section">
+                    <div class="panel-header">
+                        <h3>Option Chain</h3>
+                        <span class="option-expiry">Expiry: <strong id="expiryDate">30 MAY 2024</strong></span>
+                    </div>
+                    <div class="option-chain-table-wrapper">
+                        <table class="option-chain-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-call-oi">Call OI</th>
+                                    <th class="col-call-ltp">Call LTP</th>
+                                    <th class="col-strike">Strike</th>
+                                    <th class="col-put-ltp">Put LTP</th>
+                                    <th class="col-put-oi">Put OI</th>
+                                </tr>
+                            </thead>
+                            <tbody id="optionChainBody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Panel: Trading + Positions -->
+            <aside class="panel right-panel">
+                <!-- Trading Panel -->
+                <div class="trade-section">
+                    <div class="panel-header">
+                        <h3>Trade</h3>
+                        <span class="trade-symbol-badge" id="tradeSymbolBadge">NIFTY</span>
+                    </div>
+                    <div class="trade-form">
+                        <div class="trade-type-toggle">
+                            <button class="trade-btn buy-btn active" id="btnBuy" onclick="setTradeType('buy')">Buy</button>
+                            <button class="trade-btn sell-btn" id="btnSell" onclick="setTradeType('sell')">Sell</button>
+                        </div>
+                        <div class="order-type-toggle">
+                            <button class="order-type-btn active" id="btnMarket" onclick="setOrderType('market')">Market</button>
+                            <button class="order-type-btn" id="btnLimit" onclick="setOrderType('limit')">Limit</button>
+                        </div>
+                        <div class="input-group">
+                            <label>Quantity (Lots)</label>
+                            <input type="number" id="qtyInput" value="1" min="1" max="100" step="1">
+                        </div>
+                        <div class="input-group" id="limitPriceGroup" style="display:none;">
+                            <label>Limit Price</label>
+                            <input type="number" id="limitPriceInput" value="0" step="0.05">
+                        </div>
+                        <div class="trade-summary">
+                            <div class="summary-row">
+                                <span>Estimated Value</span>
+                                <span class="summary-value" id="estimatedValue">₹0.00</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>LTP</span>
+                                <span class="summary-value" id="tradeLTP">22,540.25</span>
+                            </div>
+                        </div>
+                        <button class="place-order-btn" id="placeOrderBtn" onclick="placeOrder()">
+                            Place Order
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Positions Section -->
+                <div class="positions-section">
+                    <div class="panel-header">
+                        <h3>Positions</h3>
+                        <span class="position-count" id="positionCount">0</span>
+                    </div>
+                    <div class="positions-list" id="positionsList">
+                        <div class="empty-positions">No active positions</div>
+                    </div>
+                    <div class="positions-footer" id="positionsFooter" style="display:none;">
+                        <span>Total P&L</span>
+                        <span class="total-pnl" id="totalPnl">₹0.00</span>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
